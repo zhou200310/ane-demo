@@ -31,7 +31,7 @@ final class CameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     private var lastFpsStamp = CACurrentMediaTime()
     private var lastProc: Double = 0
     private var isRunning = false
-    private var orientation: CGImagePropertyOrientation = .leftMirrored
+    private var orientation: CGImagePropertyOrientation = .up
 
     // 关键：Vision 的人体分割请求，accurate 模式会调度到 ANE
     private lazy var segmentRequest: VNGeneratePersonSegmentationRequest = {

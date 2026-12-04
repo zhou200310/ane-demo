@@ -42,6 +42,15 @@ jobs:
           zip -qry ANEDemo.ipa Payload
           ls -lh ANEDemo.ipa
 
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest build/ANEDemo.ipa \
+            --title "ANE Demo (latest)" \
+            --notes "unsigned ipa, install via a signing tool"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ANEDemo-ipa
