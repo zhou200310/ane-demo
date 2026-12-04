@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var engine = CameraEngine()
@@ -7,13 +8,10 @@ struct ContentView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            if let img = engine.frame {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
-                    .opacity(engine.mode == .raw ? 1.0 : 1.0)
-            } else {
+            CameraPreview(image: engine.frame)
+                .ignoresSafeArea()
+
+            if engine.frame == nil {
                 VStack(spacing: 14) {
                     ProgressView().tint(.white)
                     Text(engine.status)
@@ -95,4 +93,20 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+}
+
+struct CameraPreview: UIViewRepresentable {
+    let image: UIImage?
+
+    func makeUIView(context: Context) -> UIImageView {
+        let v = UIImageView()
+        v.contentMode = .scaleAspectFill
+        v.clipsToBounds = true
+        v.backgroundColor = .black
+        return v
+    }
+
+    func updateUIView(_ v: UIImageView, context: Context) {
+        if v.image !== image { v.image = image }
+    }
 }

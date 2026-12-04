@@ -25,7 +25,8 @@ final class CameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
 
     private let session = AVCaptureSession()
     private let processQueue = DispatchQueue(label: "ane.process", qos: .userInitiated)
-    private let ciContext = CIContext(options: [CIContextOption.useSoftwareRenderer: false])
+    private let ciContext = CIContext(options: [CIContextOption.useSoftwareRenderer: false,
+                                              CIContextOption.cacheIntermediates: false])
 
     private var frameCount = 0
     private var lastFpsStamp = CACurrentMediaTime()
@@ -57,7 +58,7 @@ final class CameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
 
     private func configure() {
         session.beginConfiguration()
-        session.sessionPreset = .hd1280x720
+        session.sessionPreset = .vga640x480
 
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
               let input = try? AVCaptureDeviceInput(device: device),
@@ -117,7 +118,7 @@ final class CameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
             out = source
         }
 
-        guard let cg = ciContext.createCGImage(out, from: out.extent) else { return }
+        guard let cg = ciContext.createCGImage(out, from: out.extent, format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB()) else { return }
         let image = UIImage(cgImage: cg)
 
         let elapsed = (CACurrentMediaTime() - t0) * 1000
