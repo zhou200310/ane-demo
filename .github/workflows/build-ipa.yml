@@ -1,0 +1,49 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive (no codesign)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project ANEDemo.xcodeproj \
+            -scheme ANEDemo \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/ANEDemo.xcarchive" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -quiet
+
+      - name: Package unsigned ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/ANEDemo.xcarchive/Products/Applications/ANEDemo.app build/Payload/
+          cd build
+          zip -qry ANEDemo.ipa Payload
+          ls -lh ANEDemo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANEDemo-ipa
+          path: build/ANEDemo.ipa
+          if-no-files-found: error
